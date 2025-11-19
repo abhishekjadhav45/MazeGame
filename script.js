@@ -1,63 +1,80 @@
-// Maze layout (1 = wall, 0 = path)
-const maze = [
-  [1,1,1,1,1,1,1,1,1,1],
-  [1,0,0,0,1,0,0,0,0,1],
-  [1,0,1,0,1,0,1,1,0,1],
-  [1,0,1,0,0,0,0,1,0,1],
-  [1,0,1,1,1,1,0,1,0,1],
-  [1,0,0,0,0,1,0,1,0,1],
-  [1,1,1,1,0,1,0,1,0,1],
-  [1,0,0,1,0,0,0,0,0,1],
-  [1,0,1,0,0,1,1,1,0,1],
-  [1,1,1,1,1,1,1,1,1,1]
-];
-
 const canvas = document.getElementById("mazeCanvas");
 const ctx = canvas.getContext("2d");
 
-const tile = 30;
+const tile = 40;
 
+// Simple maze layout (1 = wall, 0 = path)
+const maze = [
+    [1,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,0,1,0,0,0,1],
+    [1,0,1,1,0,1,0,1,0,1],
+    [1,0,1,0,0,0,0,1,0,1],
+    [1,0,1,0,1,1,0,1,0,1],
+    [1,0,0,0,0,0,0,1,0,1],
+    [1,1,1,1,1,1,0,1,0,1],
+    [1,0,0,0,0,0,0,1,0,1],
+    [1,0,1,1,1,1,1,1,0,1],
+    [1,0,0,0,0,0,0,0,0,1]
+];
+
+// Player start position
 let player = { x: 1, y: 1 };
-const goal = { x: 8, y: 8 };
 
+// Draw maze
 function drawMaze() {
-  for (let y = 0; y < 10; y++) {
-    for (let x = 0; x < 10; x++) {
-      ctx.fillStyle = maze[y][x] === 1 ? "black" : "white";
-      ctx.fillRect(x * tile, y * tile, tile, tile);
+    for (let y = 0; y < maze.length; y++) {
+        for (let x = 0; x < maze[y].length; x++) {
+            if (maze[y][x] === 1) {
+                ctx.fillStyle = "white"; // wall
+            } else {
+                ctx.fillStyle = "black"; // path
+            }
+            ctx.fillRect(x * tile, y * tile, tile, tile);
+        }
     }
-  }
-
-  // draw goal
-  ctx.fillStyle = "limegreen";
-  ctx.fillRect(goal.x * tile, goal.y * tile, tile, tile);
-
-  // draw player
-  ctx.fillStyle = "red";
-  ctx.beginPath();
-  ctx.arc(player.x * tile + 15, player.y * tile + 15, 10, 0, Math.PI * 2);
-  ctx.fill();
 }
 
+// Draw player
+function drawPlayer() {
+    ctx.fillStyle = "red";
+    ctx.beginPath();
+    ctx.arc(
+        player.x * tile + tile / 2,
+        player.y * tile + tile / 2,
+        tile / 3,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+}
+
+// Check wall
+function isWall(x, y) {
+    return maze[y][x] === 1;
+}
+
+// Handle movement
 document.addEventListener("keydown", (e) => {
-  let nx = player.x;
-  let ny = player.y;
+    let newX = player.x;
+    let newY = player.y;
 
-  if (e.key === "ArrowUp") ny--;
-  if (e.key === "ArrowDown") ny++;
-  if (e.key === "ArrowLeft") nx--;
-  if (e.key === "ArrowRight") nx++;
+    if (e.key === "ArrowUp") newY--;
+    if (e.key === "ArrowDown") newY++;
+    if (e.key === "ArrowLeft") newX--;
+    if (e.key === "ArrowRight") newX++;
 
-  if (maze[ny][nx] === 0) {
-    player.x = nx;
-    player.y = ny;
-  }
+    if (!isWall(newX, newY)) {
+        player.x = newX;
+        player.y = newY;
+    }
 
-  drawMaze();
-
-  if (player.x === goal.x && player.y === goal.y) {
-    setTimeout(() => alert("🎉 You Won!"), 100);
-  }
+    update();
 });
 
-drawMaze();
+// Update screen
+function update() {
+    drawMaze();
+    drawPlayer();
+}
+
+update();
